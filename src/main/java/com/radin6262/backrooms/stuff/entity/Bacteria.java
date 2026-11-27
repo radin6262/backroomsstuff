@@ -1,5 +1,7 @@
 package com.radin6262.backrooms.stuff.entity;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.EnumSet;
 
 import net.minecraft.world.entity.EntityType;
@@ -37,6 +39,8 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
             Level level
     ) {
         super(type, level);
+
+        this.setPersistenceRequired();
     }
 
     @Override
@@ -53,20 +57,20 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
         );
 
         // Randomly look around ONLY when idle (no target)
-        this.goalSelector.addGoal(
-                9,
-                new RandomLookAroundGoal(this) {
-                    @Override
-                    public boolean canUse() {
-                        return Bacteria.this.getTarget() == null && super.canUse();
-                    }
-
-                    @Override
-                    public boolean canContinueToUse() {
-                        return Bacteria.this.getTarget() == null && super.canContinueToUse();
-                    }
-                }
-        );
+//        this.goalSelector.addGoal(
+//                9,
+//                new RandomLookAroundGoal(this) {
+//                    @Override
+//                    public boolean canUse() {
+//                        return Bacteria.this.getTarget() == null && super.canUse();
+//                    }
+//
+//                    @Override
+//                    public boolean canContinueToUse() {
+//                        return Bacteria.this.getTarget() == null && super.canContinueToUse();
+//                    }
+//                }
+//        );
 
         // Target the nearest player
         this.targetSelector.addGoal(
@@ -144,18 +148,22 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
     private static class ContinuousStrollGoal extends Goal {
 
         private static final double MIN_DISTANCE_SQR = 36.0D; // 6 blocks
-        private static final double MAX_DISTANCE_SQR = 144.00; // 12 blocks
+        private static final double MAX_DISTANCE_SQR = 144.0D; // 12 blocks
 
         private static final double REACHED_DISTANCE_SQR = 9.0D; // 3 blocks
 
         private static final int RANDOM_HORIZONTAL_RANGE = 16;
         private static final int RANDOM_VERTICAL_RANGE = 7;
 
-        private static final int MAX_POSITION_ATTEMPTS = 16;
+        private static final int MAX_POSITION_ATTEMPTS = 24;
         private static final int STUCK_TICKS_BEFORE_REROUTE = 5;
+
+        private static final int RECENT_DESTINATION_COUNT = 4;
 
         private final PathfinderMob mob;
         private final double speedModifier;
+
+        private final Deque<Vec3> recentDestinations = new ArrayDeque<>();
 
         private Vec3 destination;
         private int stuckTicks;
@@ -174,8 +182,15 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
             return this.mob.getTarget() != null;
         }
 
+        /**
+         * Chooses a valid destination that is as different as possible
+         * from the last few successful destinations.
+         */
         private boolean chooseDestination() {
             this.destination = null;
+
+            Vec3 bestCandidate = null;
+            double bestScore = -1.0D;
 
             for (int i = 0; i < MAX_POSITION_ATTEMPTS; i++) {
                 Vec3 candidate = DefaultRandomPos.getPos(
@@ -196,13 +211,46 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
                     continue;
                 }
 
-                this.destination = candidate;
-                return true;
+                /*
+                 * No history yet, so any valid position is acceptable.
+                 */
+                if (this.recentDestinations.isEmpty()) {
+                    bestCandidate = candidate;
+                    break;
+                }
+
+                /*
+                 * Score the candidate by its distance from the
+                 * closest previous destination.
+                 *
+                 * Higher = more different.
+                 */
+                double minimumDistanceFromHistory = Double.MAX_VALUE;
+
+                for (Vec3 previous : this.recentDestinations) {
+                    double previousDistanceSqr =
+                            candidate.distanceToSqr(previous);
+
+                    minimumDistanceFromHistory = Math.min(
+                            minimumDistanceFromHistory,
+                            previousDistanceSqr
+                    );
+                }
+
+                if (minimumDistanceFromHistory > bestScore) {
+                    bestScore = minimumDistanceFromHistory;
+                    bestCandidate = candidate;
+                }
             }
 
-            return false;
+            this.destination = bestCandidate;
+            return this.destination != null;
         }
 
+        /**
+         * Attempts to pathfind to the selected destination.
+         * Only successful path targets are added to the history.
+         */
         private boolean moveToDestination() {
             if (this.destination == null) {
                 return false;
@@ -217,9 +265,18 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
 
             if (!pathAccepted) {
                 this.destination = null;
+                return false;
             }
 
-            return pathAccepted;
+            this.recentDestinations.addLast(this.destination);
+
+            while (this.recentDestinations.size() >
+                    RECENT_DESTINATION_COUNT) {
+
+                this.recentDestinations.removeFirst();
+            }
+
+            return true;
         }
 
         @Override
@@ -280,6 +337,10 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
             this.destination = null;
             this.stuckTicks = 0;
             this.mob.getNavigation().stop();
+
+            // Intentionally keep recentDestinations.
+            // This lets the mob remember previous wandering locations
+            // even after it stops wandering to chase a player.
         }
     }
 
