@@ -6,5 +6,8 @@
   "block.backroomsstuff.roof_1": "Backrooms Ceiling",
   "block.backroomsstuff.outlet_1": "Electrical Outlet",
   "block.backroomsstuff.notched_backroom_walls": "Notched Backroom Walls",
-  "block.backroomsstuff.oak_ladder": "Oak Ladder"
+  "block.backroomsstuff.oak_ladder": "Oak Ladder",
+  "entity.backroomsstuff.the_chase_smiler": "The Chase Smiler",
+  "item.backroomsstuff.bacteria_spawn_egg": "Bacteria Spawn Egg",
+  "item.backroomsstuff.the_chase_smiler_spawn_egg": "The Chase Smiler Spawn Egg"
 }

@@ -4,8 +4,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.EnumSet;
 
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -41,6 +43,17 @@ public class Bacteria extends PathfinderMob implements GeoEntity {
         super(type, level);
 
         this.setPersistenceRequired();
+    }
+
+    /**
+     * Players can never hurt the bacteria, whether by hand or with a projectile.
+     */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return source.getEntity() instanceof Player
+                || source.getDirectEntity() instanceof Projectile projectile
+                        && projectile.getOwner() instanceof Player
+                || super.isInvulnerableTo(source);
     }
 
     @Override

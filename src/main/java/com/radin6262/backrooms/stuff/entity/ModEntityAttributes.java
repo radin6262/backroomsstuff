@@ -21,6 +21,11 @@ public final class ModEntityAttributes {
                 ModEntities.BACTERIA.get(),
                 createBacteriaAttributes()
         );
+
+        event.put(
+                ModEntities.THE_CHASE_SMILER.get(),
+                TheChaseSmiler.createAttributes().build()
+        );
     }
 
     private static AttributeSupplier createBacteriaAttributes() {

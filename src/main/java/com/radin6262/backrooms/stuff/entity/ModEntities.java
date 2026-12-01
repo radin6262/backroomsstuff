@@ -30,6 +30,21 @@ public final class ModEntities {
                             .build("bacteria")
             );
 
+    public static final Supplier<EntityType<TheChaseSmiler>> THE_CHASE_SMILER =
+            ENTITY_TYPES.register(
+                    "the_chase_smiler",
+                    () -> EntityType.Builder.<TheChaseSmiler>of(
+                                    TheChaseSmiler::new,
+                                    MobCategory.MONSTER
+                            )
+                            // The smile model floats between 1.25 and 1.75 blocks
+                            // above the feet, so the hitbox has to reach up to it.
+                            .sized(1.0F, 2.0F)
+                            .clientTrackingRange(10)
+                            .updateInterval(3)
+                            .build("the_chase_smiler")
+            );
+
     private ModEntities() {
     }
 

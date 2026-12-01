@@ -13,6 +13,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -130,6 +132,22 @@ public final class BackroomsStuff {
                     NOTCHED_BACKROOM_WALLS
             );
 
+    public static final DeferredItem<SpawnEggItem> BACTERIA_SPAWN_EGG =
+            ITEMS.register("bacteria_spawn_egg", () -> new SpawnEggItem(
+                    ModEntities.BACTERIA.get(),
+                    0x46513A,
+                    0xA9B79A,
+                    new Item.Properties()
+            ));
+
+    public static final DeferredItem<SpawnEggItem> THE_CHASE_SMILER_SPAWN_EGG =
+            ITEMS.register("the_chase_smiler_spawn_egg", () -> new SpawnEggItem(
+                    ModEntities.THE_CHASE_SMILER.get(),
+                    0x0B0709,
+                    0xF2EFE9,
+                    new Item.Properties()
+            ));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BACKROOMS_TAB =
             CREATIVE_MODE_TABS.register("backrooms", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.backroomsstuff"))
@@ -142,6 +160,8 @@ public final class BackroomsStuff {
                         output.accept(OUTLET_1_ITEM.get());
                         output.accept(OAK_LADDER_ITEM.get());
                         output.accept(NOTCHED_BACKROOM_WALLS_ITEM.get());
+                        output.accept(BACTERIA_SPAWN_EGG.get());
+                        output.accept(THE_CHASE_SMILER_SPAWN_EGG.get());
                     })
                     .build());
 
